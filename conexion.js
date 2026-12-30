@@ -10,11 +10,12 @@ const ERR = {
 };
 let claveMal = false, errorEnvio = "", enviando = false;
 
-/* Habla con el mismo Apps Script que la asistencia y el stock: las acciones de la caja empiezan con "caja". */
+/* Habla con el mismo Apps Script que la asistencia y el stock: las acciones de la caja empiezan con "caja"; stockMover, stockRecibir y stockAjuste son las de la app de stock. */
 async function api(accion, datos = {}, c = cfg, espera = 45000) {      // la clave viaja en el cuerpo, nunca en la dirección
+  if (DEMO && c === cfg) return Practica.api(accion, datos);
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), espera);
   try {
-    const r = await fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: "caja" + accion[0].toUpperCase() + accion.slice(1), clave: c.clave, ...datos }), signal: ctl.signal });
+    const r = await fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: /^stock[A-Z]/.test(accion) ? accion : "caja" + accion[0].toUpperCase() + accion.slice(1), clave: c.clave, ...datos }), signal: ctl.signal });
     let j; try { j = JSON.parse(await r.text()); } catch (e) { throw { tipo: "url" }; }
     if (!j.ok) {
       const m = String(j.error || "error de la planilla");
@@ -57,7 +58,7 @@ async function enviar() {
 /* ---------- Catálogo ---------- */
 let pool = [];
 function indexar() {
-  pool = (DEMO ? MUESTRA : (cat && cat.items) || []).map(p => ({ ...p, combo: leerCombo(p.combo), comboTxt: p.combo, _cod: norm(p.cod), _k: norm(p.nombre + " " + p.cat + " " + p.cod) }));
+  pool = (DEMO ? Practica.items() : (cat && cat.items) || []).map(p => ({ ...p, combo: leerCombo(p.combo), comboTxt: p.combo, _cod: norm(p.cod), _k: norm(p.nombre + " " + p.cat + " " + p.cod) }));
 }
 async function cargarCatalogo(avisar) {
   if (DEMO) return;

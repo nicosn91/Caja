@@ -29,18 +29,9 @@ const BOTONES = [
   { nombre: "Varios",        emoji: "📦", cat: "VARIOS",        detalle: false },
 ];
 
-/* Filamento: el stock se lleva en ImpreTask (por gramos), no acá. Al vender una bobina la caja recuerda descontarla ahí. */
+/* Bobinas para vender: true = se descuentan por unidad en el stock de la caja, y ImpreTask queda solo para lo que se imprime.
+   false = la caja no las cuenta y recuerda descontarlas en ImpreTask. Si se cambia, cambiar también BOBINAS_EN_STOCK en Caja.gs. */
+const BOBINAS_EN_STOCK = true;
 const CAT_FILAMENTO = "FILAMENTO";
 
 const BILLETES = [20000, 10000, 2000, 1000, 500, 200, 100];   // para contar en el cierre
-
-/* Productos de muestra: solo se ven en MODO PRÁCTICA (sin planilla conectada) */
-const MUESTRA = [
-  { cod: "1001", nombre: "Vaso plástico 180 cc x 100", cat: "VASOS", precio: 4500, combo: "3x12000", stock: 20 },
-  { cod: "1002", nombre: "Vaso térmico 240 cc x 25",   cat: "VASOS", precio: 3200, combo: "" },
-  { cod: "1010", nombre: "Bandeja plástica 105 x 100", cat: "BANDEJAS", precio: 8900, combo: "" },
-  { cod: "1020", nombre: "Servilletas 30x30 x 100",    cat: "SERVILLETAS", precio: 2100, combo: "" },
-  { cod: "1030", nombre: "Bolsa camiseta 40x50 x 100", cat: "BOLSAS", precio: 5600, combo: "" },
-  { cod: "3001", nombre: "Llavero impreso 3D",         cat: "IMPRESIÓN 3D", precio: 2500, combo: "", stock: 4 },
-  { cod: "FIL-1", nombre: "PLA+ negro · bobina 1 kg", cat: "FILAMENTO", precio: 20000, combo: "" },
-];

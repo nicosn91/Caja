@@ -1,7 +1,7 @@
 /* DA BOX SIMPLE · base.js · utilidades, guardado en la PC, estado y pestañas.
-   Orden de carga: negocio → base → conexion → venta → pedidos → cierre → arranque. Todos comparten las mismas variables. */
+   Orden de carga: negocio → base → practica → conexion → venta → pedidos → cierre → stock → arranque. Todos comparten las mismas variables. */
 "use strict";
-const VERSION = "1.1";
+const VERSION = "1.2";
 const DIAS_GUARDADO = 40;          // lo ya enviado y más viejo que esto se borra de la PC (en la planilla queda siempre)
 
 /* ---------- 1. Utilidades ---------- */
@@ -101,6 +101,7 @@ function verTab(t) {
   if (t === "ventas") renderVentas();
   if (t === "pedidos") renderPedidos();
   if (t === "cierre") renderCierre();
+  if (t === "stock") renderStock(); else if (stPin) stSalir();
   if (t === "ajustes") renderAjustes();
 }
 const hayVentana = () => [...document.querySelectorAll(".ov")].some(o => !o.hidden);
@@ -110,7 +111,7 @@ function cerrar(id) { $(id).hidden = true; if (!$("#tab-venta").hidden) $("#q").
 /* ---------- 6. PIN: el mismo de la asistencia ----------
    El PIN lo valida la planilla. La PC guarda solo una huella (hash con sal) de los PIN que ya entraron bien,
    para poder abrir la caja si no hay internet. En modo práctica valen los de PIN_PRACTICA. */
-const PIN_PRACTICA = { 1111: "Ana", 2222: "Bruno" };
+const PIN_PRACTICA = { 1111: "Ana", 2222: "Bruno", 9999: "Nicolás" };
 let fallosLocal = 0, esperaLocal = 0;
 async function huella(pin, sal) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);

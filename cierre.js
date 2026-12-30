@@ -71,6 +71,7 @@ $("#ciForm").addEventListener("submit", e => {
 });
 function resumenUltimo() {
   const c = cierres[cierres.length - 1]; if (!c) return "";
-  return `<h3>Último cierre · ${fechaAR(c.ts)} ${hm(c.ts)} · ${esc(c.cajero)}</h3><p>Quedaron ${money(c.queda)} en el cajón.</p>`;
+  return `<h3>Último cierre · ${fechaAR(c.ts)} ${hm(c.ts)} · ${esc(c.cajero)}</h3><p>Quedaron ${money(c.queda)} en el cajón.</p>`
+    + (DEMO ? `<p class="aviso">Esto se ve solo en la práctica. Es lo que te llega a vos y el empleado no ve: tendría que haber ${money(c.esperado)}, contó ${money(c.contado)}, ${c.dif ? (c.dif > 0 ? "sobran " : "faltan ") + money(Math.abs(c.dif)) : "da justo"}.</p>` : "");
 }
 $("#ciAbrir").onclick = abrirApertura;

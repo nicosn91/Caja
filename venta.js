@@ -48,9 +48,10 @@ function avisarStock(p) {
   if (p.stock == null) return; const n = carro.filter(l => l.cod === p.cod).reduce((a, l) => a + l.cant, 0);
   if (n > p.stock) toast(`Ojo: según el stock ${p.stock > 0 ? "quedan " + p.stock : "no queda"} de ${p.nombre}`, 5000);
 }
-function moverStock(items, signo) {
+function moverStock(items, signo, quien) {
+  if (DEMO) { Practica.venta(items, signo, quien); return indexar(); }
   [pool, (cat && cat.items) || []].forEach(L => items.forEach(l => { const p = l.cod && L.find(x => x.cod === l.cod); if (p && p.stock != null) p.stock += signo * l.cant; }));
-  if (!DEMO && cat) guardar("cat", cat);
+  if (cat) guardar("cat", cat);
 }
 $("#q").addEventListener("input", buscar);
 $("#q").addEventListener("keydown", e => {
@@ -69,7 +70,7 @@ $("#res").addEventListener("click", e => { const l = e.target.closest("[data-i]"
 function renderCarro() {
   if (carro.length) $("#ultima").hidden = true;
   $("#lista").innerHTML = carro.map((l, i) => `<tr><td>${esc(l.nombre)}${subtotal(l) < l.cant * l.precio ? ' <span class="pill ok">combo</span>' : ""}</td>
-    <td class="r"><input class="cant" ${l.fija ? "disabled" : ""} data-i="${i}" inputmode="numeric" value="${l.cant}" aria-label="Cantidad de ${esc(l.nombre)}"></td><td class="r">${money(l.precio)}</td><td class="r"><b>${money(subtotal(l))}</b></td>
+    <td class="r"><input class="cant" ${l.fija ? "disabled" : ""} data-i="${i}" inputmode="numeric" value="${l.cant}" aria-label="Cantidad de ${esc(l.nombre)}"></td><td class="r solopc">${money(l.precio)}</td><td class="r"><b>${money(subtotal(l))}</b></td>
     <td class="r">${l.fija ? "" : `<button class="btn sm" type="button" data-x="${i}" aria-label="Quitar ${esc(l.nombre)}">✕</button>`}</td></tr>`).join("")
     || `<tr><td colspan="5" class="vacio">Escaneá o buscá un producto para empezar</td></tr>`;
   $("#total").textContent = money(totalCarro()); $("#bCobrar").disabled = $("#bVaciar").disabled = $("#bPedido").disabled = !carro.length;
@@ -131,9 +132,9 @@ function cobrar() {
   const hoy = ymd(Date.now()), v = { id: nuevoId("V"), ts: Date.now(), turno: turno.id, cajero: turno.cajero, n: ventas.reduce((a, x) => ymd(x.ts) === hoy ? Math.max(a, x.n) : a, 0) + 1, items: carro, total, medio: dividir ? "mixto" : medio, pagos, paga, ped: dePedido };
   ventas.push(v);
   if (!guardar("ventas", ventas)) { ventas.pop(); return toast("🛑 No se pudo guardar la venta en esta PC. Anotala en papel y avisá.", 10000); }
-  carro = []; ultimaId = v.id; renderCarro(); cerrar("#cobro"); moverStock(v.items, -1); encolar("venta", v.id); if (v.ped) pedidoCobrado(v);
+  carro = []; ultimaId = v.id; renderCarro(); cerrar("#cobro"); moverStock(v.items, -1, v.cajero); encolar("venta", v.id); if (v.ped) pedidoCobrado(v);
   $("#ultima").hidden = false; $("#ultimaTxt").textContent = `✓ Venta ${v.n} · ${money(total)} · ${v.pagos.map(p => medioNombre(p.m) + (dividir ? " " + money(p.monto) : "")).join(" + ")}${paga > total ? " · VUELTO " + money(paga - total) : ""}`;
-  const fil = v.items.filter(l => l.cat === CAT_FILAMENTO);
+  const fil = BOBINAS_EN_STOCK ? [] : v.items.filter(l => l.cat === CAT_FILAMENTO);
   $("#ultimaFil").hidden = !fil.length; $("#ultimaFil").textContent = fil.length ? "🧵 Descontá en ImpreTask: " + fil.map(l => `${l.cant} de ${l.nombre}`).join(" · ") : "";
 }
 
@@ -180,7 +181,7 @@ $("#anForm").addEventListener("submit", async e => {
     if ($("#anular").hidden || anulando !== id) return;
     if (!v || v.anulada || !turno || v.turno !== turno.id) { cerrar("#anular"); return renderVentas(); }
     if (v.ped && !pedidoAnulado(v)) { cerrar("#anular"); return; }
-    v.anulada = true; v.anuladaPor = quien; v.anuladaMotivo = motivo; v.anuladaTs = Date.now(); guardar("ventas", ventas); moverStock(v.items, 1);
+    v.anulada = true; v.anuladaPor = quien; v.anuladaMotivo = motivo; v.anuladaTs = Date.now(); guardar("ventas", ventas); moverStock(v.items, 1, quien);
     encolar("anulacion", v.id); cerrar("#anular"); renderVentas(); toast(`Venta ${v.n} anulada. Si ya la cobraste, devolvé ${pagosTxtLindo(v)}.`, 12000);
   } catch (x) { $("#anErr").textContent = x.message; $("#anPin").value = ""; $("#anPin").focus(); }
   finally { anOcupado = false; $("#anOk").disabled = false; }

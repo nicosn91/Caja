@@ -5,7 +5,7 @@ $("#cajero").onclick = abrirApertura;
 document.querySelectorAll("[data-cerrar]").forEach(b => b.onclick = () => cerrar(b.dataset.cerrar));
 document.addEventListener("keydown", e => {
   if (bloqueada) return;
-  if (e.key === "Escape") { const o = ["#cobro", "#precio", "#gasto", "#pedido", "#anular"].find(x => !$(x).hidden); if (o) return cerrar(o); if (turno && !$("#apertura").hidden) return cerrar("#apertura"); if (!$("#tab-venta").hidden) { $("#q").value = ""; buscar(); $("#q").focus(); } return; }
+  if (e.key === "Escape") { const o = ["#cobro", "#precio", "#gasto", "#pedido", "#anular", "#stEdit", "#stProd"].find(x => !$(x).hidden); if (o) return cerrar(o); if (turno && !$("#apertura").hidden) return cerrar("#apertura"); if (!$("#tab-venta").hidden) { $("#q").value = ""; buscar(); $("#q").focus(); } return; }
   if (hayVentana()) return;
   if (e.altKey && /^Digit[1-9]$/.test(e.code) && BOTONES[e.code.slice(5) - 1]) { e.preventDefault(); verTab("venta"); return abrirPrecio(BOTONES[e.code.slice(5) - 1]); }
   if (e.key === "F9") { e.preventDefault(); return abrirGasto(); }

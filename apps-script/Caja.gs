@@ -37,7 +37,8 @@ var CAJA_ = (function () {
   var TEXTO = { 'Catálogo': ['A', 'B', 'C', 'E', 'H'], 'Ventas': ['A', 'C', 'F', 'G', 'H', 'N', 'Q'], 'Pedidos': ['A', 'C', 'D', 'E', 'K', 'M'], 'Gastos': ['A', 'C', 'E'], 'Cierres': ['A', 'C', 'D', 'K', 'T'] };   // columnas de texto: así no se pierden ceros ni se inventan fechas
 
   var NO_SE_VENDE = ['Insumos 3D', 'Insumos del local'];   // categorías de Stock que no pasan solas al Catálogo
-  var FILAMENTO = 'FILAMENTO';                              // su stock se lleva en ImpreTask, por gramos: acá no se descuenta
+  var BOBINAS_EN_STOCK = true;                              // false = las bobinas no se descuentan acá (tiene que coincidir con negocio.js)
+  function sinStock(cat) { return !BOBINAS_EN_STOCK && String(cat).toUpperCase() === 'FILAMENTO'; }
 
   function planilla() {
     if (libro) return libro;
@@ -84,6 +85,8 @@ var CAJA_ = (function () {
     if (p.accion === 'cajaPin') return { nombre: usuarioStock_(p.pin).nombre };
     if (p.accion === 'cajaPanel') return panel(p);
     if (p.accion === 'cajaCatalogo') return catalogo();
+    if (p.accion === 'cajaStock') return verStock(usuarioStock_(p.pin));
+    if (p.accion === 'cajaProducto') { var u = usuarioStock_(p.pin); soloDueno_(u); return conLock_(function () { return producto(u, p.datos || {}); }); }
     var f = { cajaVenta: venta, cajaAnulacion: anulacion, cajaGasto: gasto, cajaGastoAnulado: gastoAnulado, cajaPedido: pedido, cajaCierre: cierre }[p.accion];
     if (!f) throw new Error('Acción inválida.');
     var d = p.datos || {}; if (!/^[A-Z]-[a-z0-9]{6,20}$/.test(String(d.id || ''))) throw new Error('ID inválido');
@@ -99,7 +102,7 @@ var CAJA_ = (function () {
     var stock = {}, aviso = '';
     try {
       if (faltanEnCatalogo().length) conLock_(traerDelStock);
-      productos_().forEach(function (p) { if (p.categoria.toUpperCase() !== FILAMENTO) stock[p.codigo.toLowerCase()] = p.stock; });
+      productos_().forEach(function (p) { if (!sinStock(p.categoria)) stock[p.codigo.toLowerCase()] = p.stock; });
     } catch (x) { console.error(x); aviso = 'No se pudo leer el stock. Se puede vender igual.'; }
     return { aviso: aviso, pedidos: pedidosAbiertos(),
       items: filas('Catálogo').filter(function (r) { return String(r[1]).trim() && !no(r[5]); }).map(function (r) {
@@ -148,6 +151,32 @@ var CAJA_ = (function () {
     var ya = {}; filas('Catálogo').forEach(function (r) { ya[String(r[0]).trim().toLowerCase()] = 1; });
     return productos_().filter(function (p) { return !ya[p.codigo.toLowerCase()] && NO_SE_VENDE.indexOf(p.categoria) < 0; });
   }
+  /** Pestaña Stock: lo mismo que ve la app de stock, más el precio. El costo viaja solo si entró el dueño. */
+  function verStock(u) {
+    var d = stockDatos_(u), c = {}; filas('Catálogo').forEach(function (r) { c[String(r[0]).trim().toLowerCase()] = r; });
+    d.productos.forEach(function (p) {
+      var r = c[p.codigo.toLowerCase()]; p.precio = r ? numero(r[3]) : 0; p.combo = r ? String(r[4]).trim() : ''; p.activo = r ? !no(r[5]) : NO_SE_VENDE.indexOf(p.categoria) < 0;
+      if (u.dueno) p.costo = r ? numero(r[6]) : 0;
+    });
+    return d;
+  }
+  /** Alta o edición desde la caja (solo dueño): el producto va a la hoja Stock y el precio al Catálogo. Primero se revisa todo. */
+  function producto(u, d) {
+    var nombre = String(d.producto || '').trim(), combo = String(d.combo || '').trim(), antes = productos_(), ya = {}, cod;
+    if (!nombre) throw new Error('Poné el nombre del producto.');
+    ['precio', 'costo', 'inicial', 'minimo'].forEach(function (k) { if (d[k] !== '' && d[k] != null && !(Number(d[k]) >= 0)) throw new Error('Revisá los números: ' + k + '.'); });
+    if (combo && !/^\d+\s*x\s*\$?[\d.]+(\s*\/\s*\d+\s*x\s*\$?[\d.]+)*$/i.test(combo)) throw new Error('El combo va así: 3x12000.');
+    antes.forEach(function (p) { ya[p.codigo] = p; });
+    if (d.fila) {
+      cod = String(d.codigo); if (!ya[cod]) throw new Error('No encuentro ese producto.');
+      d.fila = ya[cod].fila;                                                           // por si la fila cambió de lugar
+    } else if (antes.some(function (p) { return p.producto.trim().toLowerCase() === nombre.toLowerCase(); })) throw new Error('Ya hay un producto con ese nombre.');
+    var r = stockProducto_(u, d); SpreadsheetApp.flush();
+    if (!cod) cod = productos_().filter(function (p) { return !ya[p.codigo]; })[0].codigo;
+    var f = [limpio(nombre), limpio(String(d.categoria || '').toUpperCase()), Number(d.precio) || '', combo, d.activo === false ? 'NO' : 'SI', Number(d.costo) || ''], c = buscarId('Catálogo', cod);
+    if (c.length) hoja('Catálogo').getRange(c[0].getRow(), 2, 1, 6).setValues([f]); else agregar('Catálogo', [[cod].concat(f, [''])]);
+    return r;
+  }
   function traerDelStock() {
     var f = faltanEnCatalogo().map(function (p) { return [p.codigo, limpio(p.producto), limpio(p.categoria.toUpperCase()), '', '', 'SI', '', '']; });
     if (f.length) agregar('Catálogo', f);
@@ -162,7 +191,7 @@ var CAJA_ = (function () {
       celdas.forEach(function (c) {
         var r = hoja('Ventas').getRange(c.getRow(), 1, 1, HOJAS['Ventas'].length).getValues()[0], cod = String(r[5]).trim().toLowerCase();
         cajero = String(r[3]); anulada = String(r[13]);
-        if (cod && String(r[7]).toUpperCase() !== FILAMENTO) cant[cod] = (cant[cod] || 0) + (Number(r[8]) || 0);
+        if (cod && !sinStock(r[7])) cant[cod] = (cant[cod] || 0) + (Number(r[8]) || 0);
       });
       if (Object.keys(cant).length) {
         mover('Venta en el local · ' + id, cant, false, cajero);

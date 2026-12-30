@@ -1,7 +1,7 @@
 // Guarda la pantalla para poder abrir la caja sin internet. Lo que va a script.google.com nunca se guarda acá.
 // En cada versión nueva hay que cambiar el número de CACHE.
-var CACHE = 'caja-v1.1';
-var ARCHIVOS = ['./', 'index.html', 'estilos.css', 'negocio.js', 'base.js', 'conexion.js', 'venta.js', 'pedidos.js', 'cierre.js', 'arranque.js',
+var CACHE = 'caja-v1.2';
+var ARCHIVOS = ['./', 'index.html', 'estilos.css', 'negocio.js', 'base.js', 'practica.js', 'conexion.js', 'venta.js', 'pedidos.js', 'cierre.js', 'stock.js', 'arranque.js',
   'manifest.webmanifest', 'icon.svg', 'logo.svg', 'icon-192.png'];
 
 self.addEventListener('install', function (e) {

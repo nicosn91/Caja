@@ -10,7 +10,7 @@ Basada en **DA BOX Simple** de Roman Gervasoni (2026). Licencia de uso para el l
 - Usa el mismo Apps Script que la asistencia y el stock: mismos PIN y misma clave del local. El código del servidor es `apps-script/Caja.gs`.
 - Ventas, pedidos, gastos, cierres y precios viven en la planilla «Caja – Lita Pack & 3D» (cuenta admlitapack3d), que crea `instalarCaja`.
 - Sin internet sigue vendiendo y manda todo cuando vuelve. Es para **una sola PC** y una sola pestaña.
-- Sin conexión cargada, o con `?demo` al final del link, está en modo práctica: PIN 1111 o 2222.
+- Sin conexión cargada, o con `?demo` al final del link, está en modo práctica: PIN 1111 o 2222, y 9999 como dueño. Trae productos de ejemplo.
 - No factura.
 
 ## Instalar (una vez, con la cuenta admlitapack3d)
@@ -27,7 +27,8 @@ Si algo falla con la asistencia o el stock, en el paso 4 se elige la versión an
 ## Productos y stock
 - Los productos de la app de stock aparecen solos en el Catálogo, sin precio. Mientras no tengan precio, la caja lo pregunta. Para que uno no se venda: Activo = NO (si se borra la fila, vuelve a aparecer).
 - Cada venta descuenta de la app de stock y cada anulación devuelve. Si el stock no responde, la venta se guarda igual y se descuenta en el cierre.
-- **Filamento:** su stock se lleva en ImpreTask, por gramos. La caja no lo toca: al vender una bobina recuerda descontarla ahí.
+- Pestaña **Stock**: se entra con PIN. Los empleados anotan lo que entra, sale o llega de un pedido. Con el PIN de dueño también se cargan productos, precios y costos, y se corrige por conteo. Son los mismos datos que la app de stock, que sigue andando.
+- **Bobinas para vender:** se cuentan por unidad acá. ImpreTask queda para lo que se imprime: «Abrir para imprimir» descuenta la bobina y recuerda sumarla allá. Se cambia con `BOBINAS_EN_STOCK` (`negocio.js` y `Caja.gs`).
 - Combo: `3x12000`, o varios: `3x12000/10x35000`.
 
 ## Control
