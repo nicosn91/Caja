@@ -1,0 +1,15 @@
+DA BOX SIMPLE
+Este desarrollo fue hecho por Roman Gervasoni · 2026
+
+LICENCIA DE USO, NO DE REVENTA
+
+Se puede:
+- Usar este sistema en el local al que se le entregó, sin límite de tiempo.
+- Modificarlo y adaptarlo para ese local.
+
+No se puede, sin permiso escrito del autor:
+- Venderlo, alquilarlo o cobrar por su uso, con o sin cambios.
+
+Que el código se vea en GitHub no da permiso para revenderlo.
+Los datos cargados (ventas, productos, clientes) son del local.
+Se entrega como está, sin garantía ni obligación de mantenimiento.

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Caja</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1B1B3A">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilos.css?v=1.1">
+</head>
+<body>
+<div id="app">
+  <div id="barraDemo" class="barra" hidden>🎓 MODO PRÁCTICA · nada de lo que cargues se guarda. Para vender de verdad, conectá la planilla en Ajustes.</div>
+  <header>
+    <img src="logo.svg" class="logo" alt="Lita Pack &amp; 3D"><strong id="negocio" class="oculto-visual"></strong>
+    <nav><button type="button" data-t="venta">Venta</button><button type="button" data-t="ventas">Ventas de hoy</button><button type="button" data-t="pedidos">Pedidos <span id="pedN"></span></button><button type="button" data-t="cierre">Cierre</button><button type="button" data-t="ajustes">Ajustes</button></nav>
+    <span class="sp"></span>
+    <button class="btn sm" type="button" id="bGasto">💸 Gasto <kbd>F9</kbd></button><button class="btn sm" type="button" id="cajero"></button><span id="sync" class="pill"></span>
+  </header>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+  <main>
+    <section id="tab-venta">
+      <div class="col">
+        <input id="q" autocomplete="off" spellcheck="false" placeholder="Escaneá o buscá un producto (12*vaso = 12 unidades)" aria-label="Buscar producto">
+        <ul id="res" hidden></ul>
+        <div id="botones" class="fila"></div>
+        <div id="ultima" class="ultima" hidden><span id="ultimaTxt" role="status"></span><span id="ultimaFil" class="fil" hidden></span><button class="btn sm" type="button" id="bTicket">Imprimir ticket <kbd>F4</kbd></button></div>
+        <table><thead><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Subtotal</th><th></th></tr></thead><tbody id="lista"></tbody></table>
+      </div>
+      <aside class="card"><b id="dePedido" class="pill warn" hidden></b><span class="nota">Total</span><div id="total" class="total">$ 0</div>
+        <button class="btn primary grande" type="button" id="bCobrar">Cobrar <kbd>Enter</kbd></button><button class="btn" type="button" id="bPedido">📝 Pasar a pedido</button><button class="btn" type="button" id="bVaciar">Vaciar</button></aside>
+    </section>
+    <section id="tab-ventas" hidden><h2>Ventas de hoy <small id="vTot"></small></h2><div class="tw"><table><thead><tr><th>N°</th><th>Hora</th><th>Productos</th><th>Cajero</th><th></th></tr></thead><tbody id="vLista"></tbody></table></div></section>
+    <section id="tab-pedidos" hidden><h2>Pedidos y presupuestos</h2><p class="nota">Para crear uno: cargá los productos en Venta y tocá «📝 Pasar a pedido».</p>
+      <div class="fila"><input id="peQ" class="corto" placeholder="Buscar por cliente o teléfono" aria-label="Buscar pedido"><label class="chk"><input type="checkbox" id="peTodos"> Ver también entregados y cancelados</label></div><div id="peLista"></div></section>
+    <section id="tab-cierre" hidden>
+      <div id="ciNo" class="card angosta"><h2>La caja está cerrada</h2><div id="ciUlt"></div><button class="btn primary" type="button" id="ciAbrir">Abrir la caja</button></div>
+      <div id="ciSi"><h2>Cierre de caja</h2><p id="ciTurno" class="nota"></p>
+        <div class="dos">
+          <div class="card"><h3>1. Contá la plata del cajón</h3><table><tbody id="ciBill"></tbody></table><p class="cont">Contado: <b id="ciContado">$ 0</b></p>
+            <h3>Gastos del turno</h3><ul id="ciGastos"></ul><button class="btn primary" type="button" id="ciComparar">Listo, ya conté</button></div>
+          <form id="ciForm" class="card" autocomplete="off"><h3>2. Retiro y cierre</h3><p id="ciAviso" class="aviso" role="alert" hidden></p><p id="ciPaso" class="nota">Primero contá la plata y tocá «Listo, ya conté».</p>
+            <div id="ciRes" hidden>
+              <label>¿Cuánta plata se retira?<input id="ciRetiro" class="plata" inputmode="numeric" placeholder="$"></label><p id="ciQueda" class="nota"></p>
+              <label>Observaciones<textarea id="ciObs" rows="2"></textarea></label><p id="ciErr" class="err" role="alert"></p><button class="btn primary grande">Cerrar la caja</button></div></form>
+        </div></div>
+    </section>
+    <section id="tab-ajustes" hidden>
+      <form id="sForm" class="card angosta" autocomplete="off"><h2>Conexión con la planilla</h2><label>Dirección (URL) de la implementación<input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="sClave" type="password" autocomplete="off"></label>
+        <button class="btn primary">Guardar y probar</button><p id="sMsg" role="status"></p></form>
+      <div class="card angosta"><h2>Esta PC</h2><p id="sInfo" class="nota"></p><div class="fila"><button class="btn" type="button" id="sCat">Actualizar precios ahora</button><button class="btn" type="button" id="sReenviar">Reenviar todo</button><button class="btn" type="button" id="sCero">Borrar ventas de esta PC</button></div>
+        <p class="nota">«Reenviar todo» no duplica: la planilla reconoce lo que ya tiene. «Borrar ventas de esta PC» tampoco toca la planilla: sirve para empezar de cero después de las pruebas.</p></div>
+    </section>
+  </main>
+
+  <div id="apertura" class="ov" hidden><form id="apForm" class="modal" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="apTit"><h2 id="apTit"></h2><label>Tu PIN<input id="apPin" class="gde" type="password" inputmode="numeric" maxlength="10" autocomplete="off"></label><p id="apNota" class="nota"></p>
+    <div id="apFondoBox"><label>¿Con cuánta plata arranca el cajón?<input id="apFondo" class="plata" inputmode="numeric" placeholder="$"></label><p class="nota">¿Primera vez? <button type="button" class="link" id="apAjustes">Ir a Ajustes para conectar la planilla</button></p></div><p id="apErr" class="err" role="alert"></p><div class="fila"><button class="btn primary grande" id="apOk"></button><button class="btn" type="button" id="apCerrar">Volver</button></div></form></div>
+  <div id="anular" class="ov" hidden><form id="anForm" class="modal" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="anTit"><h2 id="anTit"></h2><p id="anDet" class="nota"></p><label>¿Por qué se anula?<input id="anMot" maxlength="100" data-foco></label><label>Tu PIN<input id="anPin" type="password" inputmode="numeric" maxlength="10" autocomplete="off"></label><p id="anErr" class="err" role="alert"></p><div class="fila"><button class="btn primary" id="anOk">Anular la venta</button><button class="btn" type="button" data-cerrar="#anular">Volver <kbd>Esc</kbd></button></div></form></div>
+  <div id="precio" class="ov" hidden><form id="paForm" class="modal" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="paTit"><h2 id="paTit"></h2><label><span id="paDetL"></span><input id="paDet" maxlength="80"></label><label>Precio<input id="paMonto" class="plata gde" inputmode="numeric" placeholder="$"></label><p id="paErr" class="err" role="alert"></p><div class="fila"><button class="btn primary">Agregar <kbd>Enter</kbd></button><button class="btn" type="button" data-cerrar="#precio">Cancelar <kbd>Esc</kbd></button></div></form></div>
+  <div id="cobro" class="ov" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="coTit"><h2 id="coTit">Cobrar</h2><div id="coTotal" class="total"></div><div id="coMedios" class="fila"></div><div id="coEfe"><label>Paga con (opcional)<input id="coPaga" class="plata gde" inputmode="numeric" autocomplete="off" placeholder="$" data-foco></label></div><div id="coDiv" hidden><label><span id="coParteL"></span><input id="coParte" class="plata gde" inputmode="numeric" autocomplete="off" placeholder="$"></label><label>El resto, con<select id="coResto"></select></label></div><p id="coVuelto" class="vuelto"></p><div class="fila"><button class="btn primary grande" type="button" id="coOk">Confirmar <kbd>Enter</kbd></button><button class="btn" type="button" data-cerrar="#cobro">Volver <kbd>Esc</kbd></button></div><p><button class="link" type="button" id="coDivB"></button> <kbd>+</kbd></p></div></div>
+  <div id="pedido" class="ov" hidden><form id="peForm" class="modal" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="peTit"><h2 id="peTit">📝 Pedido</h2><label>Cliente<input id="peCli" maxlength="80" data-foco></label><label>Teléfono<input id="peTel" maxlength="40" inputmode="tel"></label><label>Fecha de entrega (opcional)<input id="peEnt" type="date"></label><label>Nota (color, medida, link…)<textarea id="peNota" rows="2" maxlength="400"></textarea></label><p id="peErr" class="err" role="alert"></p><div class="fila"><button class="btn primary">Guardar pedido</button><button class="btn" type="button" data-cerrar="#pedido">Cancelar <kbd>Esc</kbd></button></div></form></div>
+  <div id="gasto" class="ov" hidden><form id="gaForm" class="modal" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="gaTit"><h2 id="gaTit">💸 Gasto pagado con plata de la caja</h2><label>¿En qué?<input id="gaCon" maxlength="80" data-foco></label><label>¿Cuánto?<input id="gaMonto" class="plata gde" inputmode="numeric" placeholder="$"></label><p id="gaErr" class="err" role="alert"></p><div class="fila"><button class="btn primary">Anotar</button><button class="btn" type="button" data-cerrar="#gasto">Cancelar <kbd>Esc</kbd></button></div></form></div>
+</div>
+<div id="bloqueo" class="ov" hidden><div class="modal"><h2>La caja ya está abierta en otra pestaña</h2><p>Cerrá esta y seguí en la otra: con dos abiertas se pueden pisar las ventas.</p></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="imprimir"></div>
+<script src="negocio.js?v=1.1"></script><script src="base.js?v=1.1"></script><script src="conexion.js?v=1.1"></script><script src="venta.js?v=1.1"></script><script src="pedidos.js?v=1.1"></script><script src="cierre.js?v=1.1"></script><script src="arranque.js?v=1.1"></script>
+</body>
+</html>

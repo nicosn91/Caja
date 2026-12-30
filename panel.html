@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Panel</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1B1B3A">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilos.css?v=1.1"></head><body>
+<div id="login" class="ov fijo"><form id="loForm" class="modal" autocomplete="off"><h2>📊 Panel</h2><p class="nota">Solo para mirar. Los precios y costos se cambian en la planilla.</p><label>Dirección de la conexión (/exec)<input id="loUrl"></label><label>Clave del local<input id="loClave" type="password" autocomplete="off"></label><label>PIN de dueño (el de la app de stock)<input id="loPin" type="password" inputmode="numeric" autocomplete="off"></label><p class="nota">Muestra totales y costos: no lo abras en la PC de la caja.</p><p id="loMsg" class="err" role="alert"></p><button class="btn primary grande">Entrar</button></form></div>
+<div id="app" hidden><header><img src="logo.svg" class="logo" alt="Lita Pack &amp; 3D"><strong id="negocio" class="oculto-visual"></strong><nav id="tabs"></nav><span class="sp"></span><button class="btn sm" type="button" id="bAct">↻ Actualizar</button><button class="btn sm" type="button" id="bSalir">Salir</button></header>
+<main><div class="fila" id="per"></div><p class="nota" id="info" role="status"></p><div id="cuerpo"></div></main></div>
+<script src="negocio.js?v=1.1"></script><script src="panel.js?v=1.1"></script></body></html>
